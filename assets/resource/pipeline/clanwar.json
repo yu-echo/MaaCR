@@ -549,6 +549,12 @@
         "recognition": {"type": "DirectHit", "param": {}},
         "action": {"type": "DoNothing", "param": {}},
         "post_delay": 500,
+        // ⚠️ 2026-11-11 加 max_hit：原来没有上限，战斗结束后如果结算页没认出来，
+        //    这里会**无限自转**（实测连续命中 288 次、任务永不结束，整晚都在空转）。
+        //    600 是「跑飞兜底」不是「单局预算」——单局通常只经过这里几十次（圣水<1 时）。
+        //    真用光时 `next` 会被跳过 ⇒ 任务判 Failed 并留下 on_error 截图，
+        //    总比无声无息转到天亮好排查。
+        "max_hit": 600,
         "next": ["部落战-战斗中"]
     },
     // ⑪b 「乱丢」两个节点（2026-10-15 用户口径：「随机卡组随便丢点就行」）。
@@ -579,10 +585,24 @@
     },
     // ⑫ 结算画面的「确定」（复用天梯那套 result_confirm 模板；部落战结算的按钮位置不同，
     //    所以这里**用识别框**点，不抄天梯的固定坐标）。
+    //    ⚠️ **「结算」有两种页面，同一个「确定」按钮的尺寸不一样，必须两张模板一起上**
+    //       （2026-11-11 实测，跑 777 次只命中 1 次就是这么来的）：
+    //         ① A 型 = 战场上的「获胜者！」覆盖层，按钮 190x56 @ y1121
+    //            → 旧模板 result_confirm.png 在这里 0.816，勉强过 0.8；
+    //         ② B 型 = 部落战自己的结算页（纯蓝底 + 奖励框 + 确定），按钮 169x77 @ y1082
+    //            → 旧模板只有 **0.5438**，永远打不中 ⇒ 战斗结束后一直卡在这里空转。
+    //       新加的 result_confirm_clanwar.png 就是按 B 型页现裁的同一块（190x56 @ 266,1082）。
+    //    ⚠️ 阈值 0.75：实测 B 最低 0.9310、A 0.8160、负样本（商店/战斗/奖励弹屏）最高 0.6813。
     "部落战-结算": {
         "recognition": {
             "type": "TemplateMatch",
-            "param": {"template": "anchors/result_confirm.png", "threshold": 0.8}
+            "param": {
+                "template": [
+                    "anchors/result_confirm.png",
+                    "anchors/result_confirm_clanwar.png"
+                ],
+                "threshold": 0.75
+            }
         },
         "action": {"type": "Click", "param": {"target": true}},
         "post_delay": 3000,

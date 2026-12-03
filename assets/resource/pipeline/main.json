@@ -183,7 +183,14 @@
             "type": "TemplateMatch",
             "param": {
                 // 2026-11-02：对战的导航图标改回「交叉双剑」了，两张都认（见 base.json 回主界面注释）
-                "template": ["nav/battle.png", "nav/battle_swords.png"],
+                // ★ 2026-11-22：再补按当前 38.5.2 画面直裁的 idle/active 两张
+                //   （battle_swords 在现网画面上只有 0.5984，阈值 0.6 差一点点就命中）。
+                "template": [
+                    "nav/battle.png",
+                    "nav/battle_swords.png",
+                    "nav/battle_idle.png",
+                    "nav/battle_active.png"
+                ],
                 "roi": [0, 1140, 720, 140],
                 "threshold": 0.6
             }

@@ -237,11 +237,19 @@
                 //     battle_active 在别的帧上最高 0.7098（同样是导航条）
                 //     battle_swords 除源帧外最高 0.5984 ⇒ 它其实**从来没有**在现网生效过
                 //   阈值保持 0.6：新模板在真实页面上是 1.0，留足余量。
+                // ★ 2026-12-08：38.6.3 热更新又把图标换了 —— 交叉双剑 → **一把剑 + 一支矛交叉**。
+                //   上面 4 张在现网画面上全废（battle 0.427 / swords 0.321 / idle 0.451 /
+                //   active 0.396）。现象：`商店扫到底 → 收尾回主界面` 认不出（20 秒 Failed），
+                //   后面部落战任务接着在 `清障链 ↔ 再等等` 空转。
+                //   而且这次图标**分两种底色**，一张模板顾不全：
+                //     · 主界面态（深蓝半透明底 + 下方「对战」二字）——battle_lance_main.png
+                //     · 子页面态（金色底，商店/卡牌/部落页看到的那个）——battle_lance_gold.png
+                //   两张都从 12-08 实机帧直裁，互不通用（交叉只有 0.24 / 0.49）。
+                //   负样本 2350 帧（旧版本地语料）：main 最高 0.3699、gold 最高 0.3328
+                //   ⇒ 阈值 0.6 落在 0.33~1.0 的空档中间。
                 "template": [
-                    "nav/battle.png",
-                    "nav/battle_swords.png",
-                    "nav/battle_idle.png",
-                    "nav/battle_active.png"
+                    "nav/battle_lance_main.png",
+                    "nav/battle_lance_gold.png"
                 ],
                 "roi": [0, 1140, 720, 140],
                 "threshold": 0.6

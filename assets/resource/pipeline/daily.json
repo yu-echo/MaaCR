@@ -869,11 +869,11 @@
                 // ★ 2026-11-22：再加上按当前 38.5.2 画面直裁的 idle/active 两张 ——
                 //   battle_swords 在现网画面上只有 0.5984（阈值 0.6），就是它让
                 //   `商店扫到底 → 收尾回主界面` 在这里断掉的。详见 base.json「回主界面」注释。
+                // ★ 2026-12-08：38.6.3 热更新换成「剑+矛交叉」，旧的 4 张全废 ——
+                //   改认 battle_lance_main / battle_lance_gold（两种底色各一张）。
                 "template": [
-                    "nav/battle.png",
-                    "nav/battle_swords.png",
-                    "nav/battle_idle.png",
-                    "nav/battle_active.png"
+                    "nav/battle_lance_main.png",
+                    "nav/battle_lance_gold.png"
                 ],
                 "roi": [0, 1140, 720, 140],
                 "threshold": 0.6

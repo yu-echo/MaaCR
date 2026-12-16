@@ -45,6 +45,7 @@
     //
     // 用法：想让某一步判失败，就写 `"next": ["判失败"]`（当唯一项）。
     "判失败": {
+        "focus": "任务判失败：停止任务",
         "enabled": false,
         "recognition": {"type": "DirectHit", "param": {}},
         "action": {"type": "StopTask", "param": {}}
@@ -68,6 +69,7 @@
     //    点下去不在箱子上，白点）。
     // `next: []` → 配合 `[JumpBack]` 用法可插到任何链的 next 最前面。
     "关掉奖励弹屏": {
+        "focus": "领奖展示页：点一下继续下一屏",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -194,6 +196,7 @@
     //    所以启动链、部落流程、商店流程可以共用这一个节点，不必各写一份。
     //    注意：jump_back 在 on_error 路径上不生效（协议明确写了）。
     "关掉卡牌已收到弹窗": {
+        "focus": "弹窗挡路：点红叉关掉（卡牌已收到或活动选择框）",
         "recognition": {
             "type": "TemplateMatch",
             "param": {

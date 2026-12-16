@@ -22,14 +22,24 @@ cp logo/01-boar-emblem.png logo.png
 > 07 / 08 是同一张图的两个底色版本，只有背景不同。
 > 归档里的 04 / 05 / 06 原本是 1024×956，统一处理成 512×512 便于对照。
 
-## 换 logo 只动一处
+## 换 logo 要动三处（2026-12-16 起 GUI 图标跟着 logo 走）
 
-只改仓库根的 `logo.png` 就够了：
+| 文件 | 管什么 |
+| --- | --- |
+| `logo.png`（仓库根） | README 头部、发布包里的 README |
+| `assets/icon.png` | `interface.json` 的 `icon` 指它 → **窗口 / 标题栏 / 任务栏**的图标 |
+| `assets/icon_256.png` | 缩到 256×256，`tools/ci/install.py` 拿它**重写 MFAAvalonia.exe 里内嵌的那颗图标**（资源管理器里那个） |
 
-- `README.md` 头部引用的是 `./logo.png`；
-- 出发布包时要把它一起放进包根（不然包里的 README 会挂一张碎图）。
-  > 以前这是 `tools/install.py` 干的，那个脚本已随「去 Python」删除 ——
-  > 现在出包是手工组装，这一步要**自己记得**。
+换的时候三张一起：
+
+```bash
+cp logo.png assets/icon.png
+python -c "from PIL import Image; Image.open('logo.png').convert('RGBA').resize((256,256),Image.LANCZOS).save('assets/icon_256.png', optimize=True)"
+```
+
+出包由 `tools/ci/install.py` 负责（CI 也调它）：会把 `icon.png`、`logo.png` 拷到包根，
+再把 exe 图标打上。这两步以前是漏的 —— 12-16 查发布包才发现根目录既没 `icon.png` 也没 `logo.png`，
+装出来的 GUI 其实一直显示的是 MFAAvalonia 自带图标 + README 碎图。
 
 ## 约定
 

@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import struct
 import sys
 import zipfile
 from pathlib import Path
@@ -101,6 +102,13 @@ def sync_project_files(dst_root: Path) -> None:
     readme_txt = REPO / "使用说明.md"
     if readme_txt.is_file():
         shutil.copy(readme_txt, dst_root / "使用说明.md")
+
+    # 图标：interface.json 的 `icon` 是按**包根**解析的，不拷进来 MFAAvalonia 会静默退回
+    # 它内嵌的 logo.ico —— 表现是「装完图标是 MFAAvalonia 的」，而且不报错。
+    # 这两个文件以前一直漏了（12-16 查发布包才发现根目录既没 icon.png 也没 logo.png）。
+    # logo.png 是 README 头部那张，不一起放包里 README 就是碎图。
+    shutil.copy(ASSETS / "icon.png", dst_root / "icon.png")
+    shutil.copy(REPO / "logo.png", dst_root / "logo.png")
 
 
 def preset_instance(dst_root: Path, iface: dict) -> None:
@@ -185,6 +193,93 @@ def _resolve_root(d: Path, markers: tuple[str, ...]) -> Path:
     return d
 
 
+def _pe_sections(data: bytes):
+    """返回 (资源表 RVA, 资源表大小, [(VA, 跨度, 文件偏移)])。"""
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    if data[pe:pe + 4] != b"PE\0\0":
+        raise ValueError("不是 PE 文件")
+    nsec = struct.unpack_from("<H", data, pe + 6)[0]
+    opt = pe + 24
+    opt_size = struct.unpack_from("<H", data, pe + 20)[0]
+    magic = struct.unpack_from("<H", data, opt)[0]
+    dd = opt + (96 if magic == 0x10B else 112)          # PE32 / PE32+
+    res_rva, res_size = struct.unpack_from("<II", data, dd + 2 * 8)
+    secs = []
+    for i in range(nsec):
+        vsize, va, rsize, raw = struct.unpack_from("<IIII", data, opt + opt_size + i * 40 + 8)
+        secs.append((va, max(vsize, rsize), raw))
+    return res_rva, res_size, secs
+
+
+def _rva2off(rva: int, secs) -> int:
+    for va, span, raw in secs:
+        if va <= rva < va + span:
+            return rva - va + raw
+    raise ValueError("RVA %#x 不在任何节里" % rva)
+
+
+def _res_children(data, res_off: int, dir_rel: int):
+    """资源目录的一层：[(名字或 id, 相对资源基址的偏移)]。"""
+    off = res_off + dir_rel
+    n_named, n_id = struct.unpack_from("<HH", data, off + 12)
+    out = []
+    for i in range(n_named + n_id):
+        out.append(struct.unpack_from("<II", data, off + 16 + i * 8))
+    return out
+
+
+def patch_exe_icon(exe: Path, png_path: Path) -> None:
+    """把 exe 里那颗 256×256 的 PNG 图标（RT_ICON）换成 png_path，并同步改两处大小字段。
+
+    MFAAvalonia 的 exe 图标是上游编进 PE 资源里的；interface.json 的 `icon` 只换得动
+    窗口/任务栏那个，换不了资源管理器里那个。这里原地改写，不挪数据、不依赖第三方库。
+
+    ⚠️ 只认「恰好一颗 RT_ICON」的上游包（2.16.x 就是这样）。结构对不上就**跳过并提示**，
+      宁可留着上游图标，也别把 exe 改坏 —— 改坏了 GUI 直接打不开。
+    """
+    data = bytearray(exe.read_bytes())
+    png = png_path.read_bytes()
+    res_rva, _res_size, secs = _pe_sections(data)
+    res_off = _rva2off(res_rva, secs)
+
+    icons, groups = [], []
+    for type_id, tsub in _res_children(data, res_off, 0):
+        if not (tsub & 0x80000000):
+            continue
+        for name_id, sub in _res_children(data, res_off, tsub & 0x7FFFFFFF):
+            if not (sub & 0x80000000):
+                continue
+            for _lang, leaf in _res_children(data, res_off, sub & 0x7FFFFFFF):
+                if type_id == 3:                 # RT_ICON → 图像数据
+                    icons.append((name_id, res_off + leaf))
+                elif type_id == 14:              # RT_GROUP_ICON → 图标组
+                    groups.append((name_id, res_off + leaf))
+
+    if len(icons) != 1:
+        print("  ! exe 图标没换：上游包的 RT_ICON 有 %d 颗（只支持 1 颗），跳过" % len(icons))
+        return
+    icon_id, de = icons[0]
+    data_rva, old_size = struct.unpack_from("<II", data, de)
+    if len(png) > old_size:
+        print("  ! exe 图标没换：新图 %d 字节 > 原来的 %d 字节，原地放不下" % (len(png), old_size))
+        return
+    off = _rva2off(data_rva, secs)
+    data[off:off + old_size] = png + b"\0" * (old_size - len(png))
+    struct.pack_into("<I", data, de + 4, len(png))          # IMAGE_RESOURCE_DATA_ENTRY.Size
+
+    for _gid, gde in groups:
+        grva, _gsize = struct.unpack_from("<II", data, gde)
+        goff = _rva2off(grva, secs)
+        count = struct.unpack_from("<H", data, goff + 4)[0]
+        for i in range(count):
+            e = goff + 6 + i * 14                                    # GRPICONDIRENTRY
+            if struct.unpack_from("<H", data, e + 12)[0] == icon_id:  # nID
+                struct.pack_into("<I", data, e + 8, len(png))         # dwBytesInRes
+
+    exe.write_bytes(data)
+    print("  · exe 图标已换（%s，%d 字节 / 原 %d）" % (png_path.name, len(png), old_size))
+
+
 def build_mfaa(mfaa_dir: Path, out_root: Path, version: str) -> Path:
     dst = out_root / f"MaaCR-win-x86_64-{version}-MFAA"
     if dst.exists():
@@ -192,6 +287,9 @@ def build_mfaa(mfaa_dir: Path, out_root: Path, version: str) -> Path:
     print(f"· 组装 {dst.name}")
     src = _resolve_root(mfaa_dir, ("MFAAvalonia.exe",))
     shutil.copytree(src, dst)
+    icon256 = ASSETS / "icon_256.png"
+    if icon256.is_file():
+        patch_exe_icon(dst / "MFAAvalonia.exe", icon256)
     for junk in SHELL_JUNK:
         p = dst / junk
         if p.exists():

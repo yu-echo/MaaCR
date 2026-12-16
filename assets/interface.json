@@ -12,8 +12,9 @@
     // 界面里显示的图标。MFAAvalonia 的 IconHelper 只认这个字段（按数据目录解析），
     // 没写就会退回它自己内嵌的 logo.ico —— 这就是「换了 logo 但界面里没变」的原因。
     //
-    // 特意用**深底**那张：浅色插画在 24px 的标题栏里会糊成一团白，深底才看得清。
-    // 文件放在 assets/icon.png，手工组装发布包时要把它放到包根 ——
+    // 2026-12-16 用户指定换成**白底**那张：assets/icon.png 与仓库根 logo.png 是同一张。
+    // （深底那张是 logo/07-face-dark-bg.png ——在 24px 标题栏里更清楚，想换回去盖过来即可。）
+    // 文件放在 assets/icon.png，**打包时 install.py 会把它拷到包根**（以前漏了，发布包根本没带）；
     // 开发时数据目录是 assets/、发布时是包根，相对路径 "icon.png" 两种布局都对得上。
     "icon": "icon.png",
     "version": "0.1.0",

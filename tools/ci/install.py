@@ -11,7 +11,10 @@
         --mfaa ./MFA --maa ./deps --out ./install
 
   --mfaa  MFAAvalonia 的 win-x64 发布包（已解压）目录
-  --maa   MaaFramework 的 MAA-win-x86_64 包（已解压）目录，取它的 bin/ 当 PiCLI
+  --maa   MaaPiCli 与 MaaFramework 两个发布包**合并解压**的目录（已解压）：
+          取其 bin/ 当 PiCLI 外壳（MaaPiCli.exe + MaaFramework 运行时），
+          取 share/MaaAgentBinary/（v6 起 MaaFramework 把它从 bin/ 挪到了这里）
+          放到 PiCLI 包根给 adb 的 maatouch/minitouch 用
 
 两种形态里放的**项目资源完全相同**（resource / interface.json / README / docs），
 区别只在「外层壳子」：
@@ -306,11 +309,24 @@ def build_picli(maa_dir: Path, out_root: Path, version: str) -> Path:
     if dst.exists():
         shutil.rmtree(dst)
     print(f"· 组装 {dst.name}")
-    # MaaPiCli 在官方主包的 bin/ 下；**整棵复制**（不只是顶层 dll）——
+    # MaaPiCli 在发布包的 bin/ 下；**整棵复制**（不只是顶层 dll）——
     # 它还可能依赖同级的 MaaAgentBinary/ 等子目录，少一个就静默退出。
-    src = _resolve_root(maa_dir, ("bin", "MaaPiCli.exe"))
-    src = src / "bin" if (src / "bin").is_dir() else src
+    # ⚠️ 2026-12-18 MaaFramework v6 起：MaaPiCli 迁到独立仓库 MaaXYZ/MaaPiCli，
+    #    它的 zip 只带 bin/（含 MaaPiCli.exe + 运行时 dll），**不再带 MaaAgentBinary**；
+    #    MaaFramework 包则把 MaaAgentBinary 从 bin/ 挪到了 share/MaaAgentBinary。
+    #    而 MaaPiCli 运行时按 `<项目目录>/MaaAgentBinary` 找 maatouch/minitouch ——
+    #    所以这里必须把它补到包根，否则 adb 输入会起不来。
+    root = _resolve_root(maa_dir, ("bin", "MaaPiCli.exe"))
+    src = root / "bin" if (root / "bin").is_dir() else root
     shutil.copytree(src, dst)
+    for agent_dir in (root / "MaaAgentBinary", root / "share" / "MaaAgentBinary",
+                      src / "MaaAgentBinary", src.parent / "share" / "MaaAgentBinary"):
+        if agent_dir.is_dir():
+            shutil.copytree(agent_dir, dst / "MaaAgentBinary")
+            print(f"  · 复制 MaaAgentBinary/（来自 {agent_dir}）")
+            break
+    else:
+        print("  ⚠️ 没找到 MaaAgentBinary/ —— adb 的 maatouch/minitouch 输入将不可用！")
     n = sum(1 for _ in dst.rglob("*") if _.is_file())
     print(f"  · 复制 MaaPiCli 运行时（{src.name}/，{n} 个文件）")
     sync_project_files(dst)
@@ -369,7 +385,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True, help="写进 interface.json 的版本号，如 v1.0.0")
     ap.add_argument("--mfaa", help="MFAAvalonia win-x64 发布包（已解压）目录")
-    ap.add_argument("--maa", help="MaaFramework MAA-win-x86_64（已解压）目录，取 bin/ 当 PiCLI")
+    ap.add_argument("--maa", help="MaaPiCli + MaaFramework 发布包合并解压的目录（取 bin/ 当 PiCLI、share/MaaAgentBinary 当资源）")
     ap.add_argument("--out", default="install", help="输出根目录（默认 ./install）")
     ap.add_argument("--no-zip", action="store_true", help="只组装，不打 zip")
     a = ap.parse_args()

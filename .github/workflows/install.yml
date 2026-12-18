@@ -32,9 +32,13 @@ on:
   workflow_dispatch:
 
 env:
-  # ⚠️ 改这两个版本号前，先确认上游 release 的资产名仍然匹配
-  #    （MaaFramework: MAA-win-x86_64* / MFAAvalonia: MFAAvalonia-*-win-x64*）
-  MaaFw_version: v5.14.2
+  # ⚠️ 改这几个版本号前，先确认上游 release 的资产名仍然匹配：
+  #    MaaFramework: MAA-win-x86_64*（v6 起包里不再带 MaaPiCli，只取 share/MaaAgentBinary）
+  #    MaaPiCli:     MAA-MaaPiCli-windows-x86_64*（v6 起独立仓库，bin/ 自带 MaaFramework 运行时）
+  #    MFAAvalonia:  MFAAvalonia-*-win-x64*
+  # ⚠️ MaaPiCli 版本要和它仓库里的 maafw-version.txt 对得上（v6.0.0 ↔ v6.0.0）。
+  MaaFw_version: v6.0.0
+  MaaPiCli_version: v6.0.0
   MFAA_version: v2.16.6
   app_name: MaaCR
 
@@ -90,12 +94,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 下载 MaaFramework（取 MaaPiCli 当命令行版外壳）
+      - name: 下载 MaaFramework（取 share/MaaAgentBinary 给命令行版用）
         uses: robinraju/release-downloader@v1
         with:
           repository: MaaXYZ/MaaFramework
           fileName: "MAA-win-x86_64*"
           tag: ${{ env.MaaFw_version }}
+          out-file-path: deps
+          extract: true
+
+      - name: 下载 MaaPiCli（命令行版外壳，bin/ 自带 MaaFramework 运行时）
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: MaaXYZ/MaaPiCli
+          fileName: "MAA-MaaPiCli-windows-x86_64*"
+          tag: ${{ env.MaaPiCli_version }}
           out-file-path: deps
           extract: true
 

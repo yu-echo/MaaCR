@@ -29,5 +29,5 @@ v1.2.5 更新内容
 
 ## 🔧 其他
 
-- 图形界面升级到 **MFAAvalonia v2.16.6**。
+- 图形界面升级到 **MFAAvalonia v2.16.6**；命令行版（PiCLI）换用独立发布的 **MaaPiCli v6.0.0**（MaaFramework v6.0.0 运行时）。
 - README 与文档更新：新增 Mirror酱 下载 / 自动更新说明。

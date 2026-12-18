@@ -59,10 +59,19 @@ body = """
     {%- endif %}
 {%- endfor -%}
 {%- endif %}
+{% if version %}
+
+已有 Mirror酱 CDK？[前往 Mirror酱 高速下载](https://mirrorchyan.com/zh/projects?rid=MaaCR)
+{%- endif %}
 """
 
 # ⚠️ footer 保持为空：这里用到 `previous.version` 之类的变量在 `--latest` 模式下
 #    未必有定义，渲染会直接失败（第一次跑就踩了）。MaaTOT 那份也是空的。
+#
+# Mirror酱 推广链接（2026-12-18 起）：每个 Release body 末尾自动带上
+# 「已有 Mirror酱 CDK？前往 Mirror酱 高速下载」。放在 body 末尾而不是 footer，
+# 是因为上面说的 footer 坑；写法跟 M9A / MAA_Punish 的 release 正文一致。
+# 链接里的 rid=MaaCR 是 Mirror酱 官方登记的 RID，别改。
 footer = """
 """
 

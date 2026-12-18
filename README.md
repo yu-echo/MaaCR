@@ -13,6 +13,7 @@
 [![MaaFramework](https://img.shields.io/badge/MaaFramework-%E9%A9%B1%E5%8A%A8-blue?style=flat-square)](https://github.com/MaaXYZ/MaaFramework)
 [![Platform](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20%7C%20MuMu%20%E6%A8%A1%E6%8B%9F%E5%99%A8-lightgrey?style=flat-square)]()
 [![Stars](https://img.shields.io/github/stars/yu-echo/MaaCR?style=flat-square&logo=github)](https://github.com/yu-echo/MaaCR/stargazers)
+<a href="https://mirrorchyan.com/zh/projects?rid=MaaCR" target="_blank"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%239af3f6?logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
 
 </div>
 
@@ -40,7 +41,7 @@
   - [x] 自动进局、按优先级与圣水条件出牌、结算后自动开下一局
   - [x] 破塔后落点自动切到敌方半场深位，往国王塔压
 - [x] **日常**
-  - [x] 商店礼包（每日免费礼物 + 维护 / 异常补偿礼包，只领标着「免费！」的）
+  - [x] 商店礼包（每日免费礼物 + 维护 / 异常补偿礼包，只领标着「免费！」的；每日精选领过会提示「已收集」）
   - [x] 部落捐赠（只捐亮绿色的可捐请求）
   - [x] 请求卡牌（界面上可选要请求哪一张；冷却中自动跳过）
   - [x] 「日常一条龙」预设：启动 → 领商店礼包 →（自动战斗 + 部落捐赠）× N 轮 → 退游戏
@@ -59,6 +60,19 @@
 
 > 同一个 Release 里还有 **`-PiCLI.zip`**：不带界面，只有 `MaaPiCli.exe`，
 > 适合不想开界面、或想无头跑的人。
+
+### 高速下载与自动更新（Mirror酱）
+
+本项目已接入 **[Mirror酱](https://mirrorchyan.com/zh/projects?rid=MaaCR)**（国内高速下载源）：
+
+- **下载**：已有 Mirror酱 CDK？前往 [Mirror酱 · MaaCR](https://mirrorchyan.com/zh/projects?rid=MaaCR) 高速下载；
+  没有 CDK 的话，用上面的 GitHub Releases 就行，两者包完全一样。
+- **自动更新**：图形界面版（MFAAvalonia）默认的「更新源」就是 Mirror酱
+  （`interface.json` 里的 `mirrorchyan_rid` 已登记为 `MaaCR`）。
+  在更新设置里填上 CDK，就能一键检查 / 更新资源和本项目；
+  不想用 Mirror酱 也可以把更新源切回 GitHub。
+- 每个 Release 正文末尾都附了 Mirror酱 直链；想先了解 CDK 是什么，看
+  [Mirror酱官网](https://mirrorchyan.com/zh)。
 
 ## 如何使用
 
@@ -109,6 +123,7 @@
 
 本项目由 **[MaaFramework](https://github.com/MaaXYZ/MaaFramework)** 强力驱动！
 桌面图形界面由 **[MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia)** 提供。
+国内高速下载与自动更新由 **[Mirror酱](https://mirrorchyan.com/zh/projects?rid=MaaCR)** 提供。
 
 参考过的项目：
 

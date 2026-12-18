@@ -22,11 +22,14 @@
     "mirrorchyan_multiplatform": true,
     "license": "MIT",
     "github": "https://github.com/yu-echo/MaaCR",
-    // Mirror酱（mirrorchyan）自动更新：字段名是 "mirrorchyan_rid"，值必须用官方登记后给的 RID
-    // （联系 Mirror酱项目接入，不能拿仓库名/项目名顶替）。没登记前不写这个字段 ——
-    // MFAAvalonia 默认「更新源=Mirror」，资源检查会报「该资源操作暂不支持 Mirror酱」，
-    // 把更新源切到 GitHub 就能正常检查本仓库 Release。
-    // 登记后：这里加 "mirrorchyan_rid": "<官方 RID>"，GUI 更新设置里填 CDK 即可。
+    // Mirror酱（mirrorchyan）自动更新：字段名是 "mirrorchyan_rid"，值必须是官方登记后给的 RID。
+    // 2026-12-18 已接入完成后台（MaaCR 已在 Mirror酱上线，rid=MaaCR，
+    // 接口实测 …/api/resources/MaaCR/latest 返回 code 0、latest_version=v1.2.4）。
+    // 有了这一行，MFAAvalonia 默认「更新源=Mirror」时：
+    //   · 资源更新：检查 / 下载本项目的资源包（需填 CDK，查询版本不要 CDK）
+    //   · 不带 CDK 时，更新会提示去 Mirror酱 获取 CDK；也可以在更新设置里把源切回 GitHub
+    //     下载本仓库 Release 里的整包（-MFAA.zip / -PiCLI.zip）。
+    "mirrorchyan_rid": "MaaCR",
     "description": "皇室战争国服（腾讯代理版）自动化助手：自动对战刷局与日常任务。\n\n⚠️ 目标是**快速刷完尽可能多的对局**（刷宝箱 / 对局时长 / 卡牌大师进度），**不是上分**。",
     // 公告框左边那一栏很窄：文案一长就会被挤成一列一个字，所以这里只写一句话。
     "welcome": "第一次用之前请先看 README 的「使用前准备」。",

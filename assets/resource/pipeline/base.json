@@ -1,6 +1,17 @@
 {
     // 通用节点。对齐 MaaYuan 的 base.json 做法：把一个以上任务都要用的「小节点」
     // 集中在这里，别的 pipeline 文件直接 next/on_error 引过来。
+    //
+    // ── focus 日志配色约定（2026-12-18）────────────────────────────────
+    // MFAAvalonia（2.16.x）认 focus 字符串开头的颜色前缀，整行变色、前缀本身不显示：
+    //   "success:..." → 绿色（完成 / 达成 / 收工）
+    //   "warn:..."    → 橙色（跳过 / 降级 / 可自愈的小异常）
+    //   "err:..."     → 红色（任务判失败）
+    //   "debug:"/"trace:" → 蓝 / 青（调试用，平时别加）；"info:" 不变色
+    // 想变色之外再弹应用内通知：用旧版对象协议
+    //   { "start": ["success:..."], "toast": ["标题", "内容"] }
+    // （例：chestloop「宝箱循环-收工」、daily「商店已收集」）。
+    // 都是 MaaFramework / MFAAvalonia 自带机制，纯 JSON 不用改 GUI。
     "stop": {
         "recognition": {
             "type": "DirectHit",
@@ -45,7 +56,7 @@
     //
     // 用法：想让某一步判失败，就写 `"next": ["判失败"]`（当唯一项）。
     "判失败": {
-        "focus": "任务判失败：停止任务",
+        "focus": "err:任务判失败：停止任务",
         "enabled": false,
         "recognition": {"type": "DirectHit", "param": {}},
         "action": {"type": "StopTask", "param": {}}

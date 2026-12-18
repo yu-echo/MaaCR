@@ -458,7 +458,7 @@
     //       2026-10-19 21:34 首跑就是因为这个 —— 弹窗明明开着、8 秒内一次都没认出来，
     //       最后 on_error 去点对战图标（被弹窗盖住）→ error handling loop detected → 任务 Failed。
     "部落战-决斗卡组不够": {
-        "focus": "部落战：决斗卡组不够，关掉转对战",
+        "focus": "warn:部落战：决斗卡组不够，关掉转对战",
         "recognition": {
             "type": "And",
             "param": {
@@ -536,7 +536,7 @@
     //    动作 = 点弹窗右上角红叉 (638,315)（popup_close 实测命中框在 (616,293) 46x48），
     //    免得弹窗挡着后面的任务；万一没点掉，下个任务的清障链也会再关一次。
     "部落战-卡组用完": {
-        "focus": "部落战：卡组已用完，关掉弹窗",
+        "focus": "warn:部落战：卡组已用完，关掉弹窗",
         "recognition": {
             "type": "And",
             "param": {
@@ -584,6 +584,7 @@
     "部落战-没弹对战窗": {
         "recognition": {"type": "DirectHit", "param": {}},
         "action": {"type": "DoNothing", "param": {}},
+        "focus": "warn:部落战：点了气泡但没弹出对战窗，重扫一次",
         "post_delay": 1500,
         "max_hit": 3,
         "next": ["部落战-清障"]

@@ -11,6 +11,7 @@
         --mfaa ./MFA --maa ./deps --out ./install
 
   --mfaa  MFAAvalonia 的 win-x64 发布包（已解压）目录
+          （组装时把外壳入口 MFAAvalonia.exe 改名成 MaaCR.exe，并重写内嵌图标）
   --maa   MaaPiCli 与 MaaFramework 两个发布包**合并解压**的目录（已解压）：
           取其 bin/ 当 PiCLI 外壳（MaaPiCli.exe + MaaFramework 运行时），
           取 share/MaaAgentBinary/（v6 起 MaaFramework 把它从 bin/ 挪到了这里）
@@ -105,6 +106,12 @@ def sync_project_files(dst_root: Path) -> None:
     readme_txt = REPO / "使用说明.md"
     if readme_txt.is_file():
         shutil.copy(readme_txt, dst_root / "使用说明.md")
+
+    # 入口改名成 MaaCR.exe 之后，装运行库的批处理里的提示文字也要跟着改
+    #（上游外壳自带的那份还写着 MFAAvalonia.exe，这里用仓库里的覆盖）。
+    dep_bat = REPO / "tools" / "install-deps-win.bat"
+    if dep_bat.is_file():
+        shutil.copy(dep_bat, dst_root / "install-deps-win.bat")
 
     # 图标：interface.json 的 `icon` 是按**包根**解析的，不拷进来 MFAAvalonia 会静默退回
     # 它内嵌的 logo.ico —— 表现是「装完图标是 MFAAvalonia 的」，而且不报错。
@@ -288,11 +295,21 @@ def build_mfaa(mfaa_dir: Path, out_root: Path, version: str) -> Path:
     if dst.exists():
         shutil.rmtree(dst)
     print(f"· 组装 {dst.name}")
-    src = _resolve_root(mfaa_dir, ("MFAAvalonia.exe",))
+    src = _resolve_root(mfaa_dir, ("MFAAvalonia.exe", "MaaCR.exe"))
     shutil.copytree(src, dst)
+    # 2026-12-18：包里的图形界面入口从 MFAAvalonia.exe 改名成 MaaCR.exe。
+    # 只是改 apphost 文件名 —— 它内嵌的托管入口仍写死 `MFAAvalonia.dll`
+    #（runtimeconfig 也按 dll 名找），与 exe 叫什么无关，改名照常启动。
+    # 上游包 / 之前组装过的目录都兼容：有旧名就改，已经是新名就跳过。
+    exe = dst / "MFAAvalonia.exe"
+    if exe.exists():
+        new_exe = dst / "MaaCR.exe"
+        exe.rename(new_exe)
+        print("  · 入口改名：MFAAvalonia.exe → MaaCR.exe")
+        exe = new_exe
     icon256 = ASSETS / "icon_256.png"
-    if icon256.is_file():
-        patch_exe_icon(dst / "MFAAvalonia.exe", icon256)
+    if icon256.is_file() and exe.is_file():
+        patch_exe_icon(exe, icon256)
     for junk in SHELL_JUNK:
         p = dst / junk
         if p.exists():

@@ -28,7 +28,7 @@ cp logo/01-boar-emblem.png logo.png
 | --- | --- |
 | `logo.png`（仓库根） | README 头部、发布包里的 README |
 | `assets/icon.png` | `interface.json` 的 `icon` 指它 → **窗口 / 标题栏 / 任务栏**的图标 |
-| `assets/icon_256.png` | 缩到 256×256，`tools/ci/install.py` 拿它**重写 MFAAvalonia.exe 里内嵌的那颗图标**（资源管理器里那个） |
+| `assets/icon_256.png` | 缩到 256×256，`tools/ci/install.py` 拿它**重写 `MaaCR.exe`（外壳由 MFAAvalonia.exe 改名）里内嵌的那颗图标**（资源管理器里那个） |
 
 换的时候三张一起：
 

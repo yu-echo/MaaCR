@@ -54,7 +54,7 @@
 ## 图形化界面
 
 到 [Releases](https://github.com/yu-echo/MaaCR/releases/latest) 下载 **`-MFAA.zip`**，
-**解压到纯英文路径**，双击里面的 **`MFAAvalonia.exe`**。
+**解压到纯英文路径**，双击里面的 **`MaaCR.exe`**。
 
 缺 .NET 就先跑一次 `install-deps-win.bat`，装完**重启电脑**。
 

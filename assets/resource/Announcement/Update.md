@@ -7,7 +7,7 @@
 #### 🌐 GitHub Releases（默认）
 
 - 下载地址：[Releases](https://github.com/yu-echo/MaaCR/releases/latest)
-  - 图形界面版：`MaaCR-win-x86_64-<版本>-MFAA.zip`，解压后双击 `MFAAvalonia.exe`
+  - 图形界面版：`MaaCR-win-x86_64-<版本>-MFAA.zip`，解压后双击 `MaaCR.exe`
   - 命令行版：`MaaCR-win-x86_64-<版本>-PiCLI.zip`，只有 `MaaPiCli.exe`
 - 图形界面的「更新源」选 GitHub 时，可以直接检查并更新资源。
 

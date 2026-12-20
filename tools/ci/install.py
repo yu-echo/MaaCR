@@ -351,36 +351,22 @@ def build_picli(maa_dir: Path, out_root: Path, version: str) -> Path:
     return dst
 
 
-def make_gbk_zip(dst_root: Path, zip_path: Path) -> None:
-    """打 zip：文件名写成 **GBK 字节、不设 UTF-8 标志位**（与历代包一致，中文 Windows 解压最稳）。
+def make_zip(dst_root: Path, zip_path: Path) -> None:
+    """打 zip：文件名一律 **UTF-8 + 0x800 标志位**（zipfile 对非 ASCII 自动这么写）。
 
-    ⚠️ Python 的 zipfile 只肯写「UTF-8 + 0x800 标志位」，这里做两处改造：
-      1) `ZipInfo.filename` 用「GBK 字节按 cp437 解码」的 str 承载；
-      2) 临时禁掉 `_sanitize_filename` —— 它会把 GBK 里合法的 0x5C
-         （汉字第二字节可以是 0x5C）当成路径分隔符替换掉，弄坏文件名。
+    ⚠️ 2026-12-20 之前这里故意写成「GBK 字节、不设 UTF-8 标志位」。但用户侧解压器
+    按 UTF-8 解码时，164 个中文资源名全变成替换字符（cards/野猪骑士.png 等），
+    模板文件找不到 ⇒ `对战中` 的 `手牌` 模板匹配返回空 ⇒ 整局认不出在对战
+    （满圣水不下牌、反复报未知界面）。改成标准 UTF-8 后 Explorer / 7-Zip /
+    WinRAR / Python / .NET 都能正确还原中文名。
     """
-    orig_sanitize = zipfile._sanitize_filename
-    orig_encode = zipfile.ZipInfo._encodeFilenameFlags
-    zipfile._sanitize_filename = lambda name: name
-    zipfile.ZipInfo._encodeFilenameFlags = lambda self: (self.filename.encode("cp437"), 0)
-    try:
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-            for p in sorted(dst_root.rglob("*")):
-                arc = str(p.relative_to(dst_root.parent)).replace("\\", "/")
-                if p.is_dir():
-                    zi = zipfile.ZipInfo((arc + "/").encode("gbk").decode("cp437"))
-                    zi.flag_bits = 0
-                    zi.compress_type = zipfile.ZIP_STORED
-                    zi.external_attr = (0o40775 << 16) | 0x10
-                    z.writestr(zi, b"")
-                else:
-                    zi = zipfile.ZipInfo(arc.encode("gbk").decode("cp437"))
-                    zi.flag_bits = 0
-                    zi.compress_type = zipfile.ZIP_DEFLATED
-                    z.writestr(zi, p.read_bytes())
-    finally:
-        zipfile._sanitize_filename = orig_sanitize
-        zipfile.ZipInfo._encodeFilenameFlags = orig_encode
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(dst_root.rglob("*")):
+            arc = str(p.relative_to(dst_root.parent)).replace("\\", "/")
+            if p.is_dir():
+                z.writestr(arc.rstrip("/") + "/", b"")
+            else:
+                z.write(p, arc)
 
 
 def self_check(pkg: Path) -> bool:
@@ -430,7 +416,7 @@ def main() -> int:
         print("\n=== 打包 ===")
         for pkg in made:
             zp = out_root / f"{pkg.name}.zip"
-            make_gbk_zip(pkg, zp)
+            make_zip(pkg, zp)
             print(f"  {zp.name}  {zp.stat().st_size / 1024 / 1024:.1f} MB")
     elif not all_ok:
         print("\nx 自检没过，拒绝打包")
